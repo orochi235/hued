@@ -49,8 +49,10 @@ _hued_completion() {
     mapfile -t COMPREPLY < <(compgen -f -- "$cur")
   elif [[ $prev == "unpack" ]]; then
     mapfile -t COMPREPLY < <(compgen -f -- "$cur")
-  elif [[ "$pprev" == "unpack" ]]; then
-    mapfile -t COMPREPLY < <(compgen -W "--force" -- "$cur")
+  elif [[ ${COMP_WORDS[1]} == "unpack" && ( $prev == "--from" || $prev == "--to" ) ]]; then
+    mapfile -t COMPREPLY < <(compgen -d -- "$cur")
+  elif [[ ${COMP_WORDS[1]} == "unpack" ]]; then
+    mapfile -t COMPREPLY < <(compgen -W "--force --dry-run --from --to" -- "$cur")
   fi
 }
 

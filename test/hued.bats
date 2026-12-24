@@ -1039,6 +1039,30 @@ teardown() {
   grep -q "background=#000000" target/.hued
 }
 
+@test "unpack --dry-run: writes nothing" {
+  printf '{ "%s/target": { "background": "#abcdef" } }' "$WORK" > hued.json
+  run "$HUED" unpack hued.json --dry-run
+  [ "$status" -eq 0 ]
+  [ "$output" = "Would write $WORK/target/.hued" ]
+  [ ! -e target ]
+}
+
+@test "unpack --from --to: moves the manifest's root" {
+  printf '{ "/home/ada/src/target": { "background": "#abcdef" } }' > hued.json
+  run "$HUED" unpack hued.json --from /home/ada/src --to here
+  [ "$status" -eq 0 ]
+  grep -q "background=#abcdef" here/target/.hued
+}
+
+@test "unpack: rejects --from without --to, and an option it doesn't know" {
+  printf '{ "%s/target": { "background": "#abcdef" } }' "$WORK" > hued.json
+  run "$HUED" unpack hued.json --from /home/ada/src
+  [ "$status" -ne 0 ]
+  run "$HUED" unpack hued.json --forse
+  [ "$status" -ne 0 ]
+  [ ! -e target ]
+}
+
 @test "unpack --force: overwrites existing .hued" {
   mkdir -p target
   printf "background=#000000\n" > target/.hued

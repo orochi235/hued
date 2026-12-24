@@ -1,6 +1,7 @@
 """Reading and writing .hued files in bulk: what `hued pack`, `unpack` and `map` share."""
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -114,15 +115,43 @@ def _replace(path: str, text: str) -> None:
         raise
 
 
-def unpack(path, force: bool, xkcd: bool = False) -> None:
-    """Writes every entry of a pack manifest, after checking the whole manifest first."""
+def moved(data: dict, old: str, new: str) -> dict:
+    """The manifest with each directory at or under old at the same place under new."""
+    out, outside = {}, []
+    for dirpath, config in data.items():
+        rel = os.path.relpath(dirpath, old)
+        if rel == os.pardir or rel.startswith(os.pardir + os.sep):
+            outside.append(f"{dirpath}: not under {old}")
+        else:
+            out[os.path.normpath(os.path.join(os.path.abspath(new), rel))] = config
+    if outside:
+        raise ValueError("nothing unpacked:\n  " + "\n  ".join(outside))
+    return out
+
+
+def unpack(path, force: bool, xkcd: bool = False, move: tuple[str, str] | None = None, dry_run: bool = False) -> None:
+    """Writes every entry of a pack manifest, after checking the whole manifest first.
+
+    move is (old, new), for a manifest whose paths under old belong under new here. A dry run says
+    what would happen to each path and writes nothing.
+    """
     with open(path) as f:
         data = json.load(f)
     bad = problems(data)
     if bad:
         raise ValueError("nothing unpacked:\n  " + "\n  ".join(bad))
+    if move:
+        data = moved(data, *move)
     for dirpath, config in data.items():
         hued_path = os.path.join(dirpath, ".hued")
+        if dry_run:
+            if not os.path.lexists(hued_path):
+                print(f"Would write {hued_path}")
+            elif force:
+                print(f"Would overwrite {hued_path}")
+            else:
+                print(f"Would skip {hued_path} (already exists, use --force to overwrite)")
+            continue
         text = render(config, xkcd)
         os.makedirs(dirpath, exist_ok=True)
         if force:
@@ -146,14 +175,24 @@ def main(argv: list[str]) -> int:
         index.refresh(args[1], found)
         print(json.dumps(found, indent=2))
         return 0
-    if len(args) == 3 and args[0] == "unpack":
+    if args[:1] == ["unpack"]:
+        parser = argparse.ArgumentParser(prog="hued unpack", allow_abbrev=False)
+        parser.add_argument("file", help="a manifest `hued pack` wrote")
+        parser.add_argument("--force", action="store_true", help="overwrite existing .hued files")
+        parser.add_argument("--dry-run", action="store_true", help="say what would happen to each path, and write nothing")
+        parser.add_argument("--from", dest="old", metavar="<dir>", help="the directory in the manifest that --to stands in for")
+        parser.add_argument("--to", dest="new", metavar="<dir>", help="where the paths under --from go here")
+        opts = parser.parse_args(args[1:])
+        if (opts.old is None) != (opts.new is None):
+            parser.error("--from and --to go together")
+        move = None if opts.old is None else (opts.old, opts.new)
         try:
-            unpack(args[1], force=args[2] == "1", xkcd=xkcd)
+            unpack(opts.file, opts.force, xkcd, move, opts.dry_run)
         except ValueError as e:
             print(f"hued unpack: {e}", file=sys.stderr)
             return 1
         return 0
-    print("usage: python3 -m huedmap.files pack <dir> | unpack <file> <0|1> [--xkcd]", file=sys.stderr)
+    print("usage: python3 -m huedmap.files pack <dir> | unpack <file> [<options>] [--xkcd]", file=sys.stderr)
     return 2
 
 

@@ -631,14 +631,12 @@ case "${1:-}" in
     ;;
 
   unpack)
-    [[ -z "${2:-}" ]] && { echo "Usage: hued unpack <file> [--force]" >&2; exit 1; }
-    file="$2"
-    force=0
-    [[ "${3:-}" == "--force" ]] && force=1
+    shift
+    [[ $# -gt 0 ]] || { echo "Usage: hued unpack <file> [--force] [--dry-run] [--from <dir> --to <dir>]" >&2; exit 1; }
     _xkcd_flag=""
     [[ "${_HUED_XKCD:-0}" == "1" ]] && _xkcd_flag="--xkcd"
-    "$(dirname "$0")/hued-py" huedmap.files unpack "$file" "$force" ${_xkcd_flag:+"$_xkcd_flag"}
-    _hued_apply_cmd
+    "$(dirname "$0")/hued-py" huedmap.files unpack "$@" ${_xkcd_flag:+"$_xkcd_flag"}
+    [[ " $* " == *" --dry-run "* ]] || _hued_apply_cmd
     ;;
 
   map|pick|-i|--interactive)
@@ -652,7 +650,7 @@ case "${1:-}" in
     ;;
 
   *)
-    echo "Usage: hued [-x] [-a | where | get <key> [--name] | set <key> <value> [<key> <value>...] | set <key>=<value>... | unset <key> | fork | mod [bg|fg] <op> [<args>...] | resolve <color> | pack [<dir>] [-o <file>] | unpack <file> [--force] | map [<dir>] [--no-open] | pick [<dir>] [--no-open] | -v]" >&2
+    echo "Usage: hued [-x] [-a | where | get <key> [--name] | set <key> <value> [<key> <value>...] | set <key>=<value>... | unset <key> | fork | mod [bg|fg] <op> [<args>...] | resolve <color> | pack [<dir>] [-o <file>] | unpack <file> [--force] [--dry-run] [--from <dir> --to <dir>] | map [<dir>] [--no-open] | pick [<dir>] [--no-open] | -v]" >&2
     echo "       <key> is one of: ${_HUED_KEY_LIST//|/, }" >&2
     exit 1
     ;;

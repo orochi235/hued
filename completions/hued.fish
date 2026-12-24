@@ -40,6 +40,9 @@ complete -c hued -n "__fish_seen_subcommand_from map"    -a "(__fish_complete_di
 complete -c hued -n "__fish_seen_subcommand_from map"    -a "--no-open" -d "Print the URL instead of opening a browser"
 complete -c hued -n "__fish_seen_subcommand_from unpack" -a "*.json"
 complete -c hued -n "__fish_seen_subcommand_from unpack" -a "--force" -d "Overwrite existing .hued files"
+complete -c hued -n "__fish_seen_subcommand_from unpack" -a "--dry-run" -d "Say what would happen to each path, writing nothing"
+complete -c hued -n "__fish_seen_subcommand_from unpack" -a "--from" -d "The manifest's directory that --to stands in for"
+complete -c hued -n "__fish_seen_subcommand_from unpack" -a "--to" -d "Where the paths under --from go"
 
 if test -f "$names_file"
   complete -c hued -n "__fish_seen_subcommand_from set; and not __fish_seen_subcommand_from branch-hue branch-lightness branch-chroma sfkey slug" \

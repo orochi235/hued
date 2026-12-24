@@ -149,6 +149,7 @@ hued apply                        # repaint the terminal to match the current .h
 hued resolve <color>              # print canonical #rrggbb for a color (requires pastel)
 hued pack [<dir>] [-o <file>]     # export all .hued files under <dir> to JSON
 hued unpack <file> [--force]      # restore .hued files from a JSON export
+hued unpack <file> --dry-run      # say what that would do to each path, writing nothing
 hued map [<dir>] [--no-open]      # pick colors on a page of the ones in use (-i is the same)
 hued pick [<dir>] [--no-open]     # the same page, printing the pick instead of writing it
 ```
@@ -189,7 +190,7 @@ Ops:
 - `lightness`, `saturation` — `<value>`, e.g. `40%`, `+10%`
 - `hue` — `<degrees>`, e.g. `200deg`, `+30deg`
 
-`pack` defaults to the current directory if none is given, and does not look inside `.git`, `node_modules`, `.venv`, `venv` or `__pycache__`. `unpack` skips existing `.hued` files unless `--force` is passed. `mod` and `resolve` shell out to [`pastel`](https://github.com/sharkdp/pastel) (`brew install pastel`), and so does `get` for a value that is neither hex nor a color name; `pastel` accepts named colors, hex, `rgb()`, `hsl()`, etc.
+`pack` defaults to the current directory if none is given, and does not look inside `.git`, `node_modules`, `.venv`, `venv` or `__pycache__`. `unpack` skips existing `.hued` files unless `--force` is passed. The export holds absolute paths, so one packed on another machine needs its root moved: `hued unpack colors.json --from /home/ada/src --to ~/src`. An entry outside `--from` stops the whole unpack before it writes. `mod` and `resolve` shell out to [`pastel`](https://github.com/sharkdp/pastel) (`brew install pastel`), and so does `get` for a value that is neither hex nor a color name; `pastel` accepts named colors, hex, `rgb()`, `hsl()`, etc.
 
 ## Picking a color nothing else uses
 

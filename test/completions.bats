@@ -102,6 +102,11 @@ _complete() {
   [[ "${COMPREPLY[*]}" == *"--force"* ]]
 }
 
+@test "unpack: suggests its other options after one" {
+  _complete hued unpack "somefile.json" "--force" "--d"
+  [[ "${COMPREPLY[*]}" == "--dry-run" ]]
+}
+
 @test "unpack: does not suggest --force as first arg" {
   _complete hued unpack ""
   [[ "${COMPREPLY[*]}" != *"--force"* ]]

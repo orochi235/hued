@@ -94,7 +94,7 @@ _hued() {
           compadd -- '-o'
           ;;
         unpack)
-          compadd -- '--force'
+          compadd -- '--force' '--dry-run' '--from' '--to'
           ;;
         map)
           compadd -- '--no-open'
