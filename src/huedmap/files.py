@@ -69,7 +69,7 @@ def normalize(value: str, xkcd: bool = False) -> tuple[str, str | None]:
     return v, None
 
 
-KEY = re.compile(r"[A-Za-z0-9_]+")
+KEY = re.compile(r"[A-Za-z0-9_-]+")
 
 
 def problems(data) -> list[str]:
