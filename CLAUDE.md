@@ -29,7 +29,8 @@ Distribution: the `hued` formula in the `orochi235/tap` Homebrew tap (`~/src/hom
 
 The formula names each file it installs. A new script in `bin/` or package in
 `src/` needs its own line there in the release that ships it, or the installed
-copy breaks.
+copy breaks. `tests/test_installed_layout.py` runs hued from a copy of that
+list, and against the formula itself when a tag is pushed.
 
 Tests live in `test/` (bats) and `tests/` (pytest). Run with `make` or
 the individual `bats test/*.bats` / `pytest` invocations.

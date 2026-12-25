@@ -24,3 +24,12 @@ jobs:
         run: bats test/
       - name: Run pytest
         run: python3 -m pytest
+      # The list of installed files lives in the tap, and is wrong until it names what a release
+      # adds. Once the formula has its line, re-run this job.
+      - name: Check a release against the Homebrew formula
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          HUED_FORMULA: /tmp/hued.rb
+        run: |
+          curl -fsSL -o "$HUED_FORMULA" https://raw.githubusercontent.com/orochi235/homebrew-tap/main/Formula/hued.rb
+          python3 -m pytest tests/test_installed_layout.py
